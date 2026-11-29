@@ -20,6 +20,16 @@ export default function VisitorDisplayPage() {
   const prevScene = useRef(0);
   const { sceneIndex, autoTriggerConfig, timeConfig, transitionTimings, fastMode } = state;
 
+  // Preload & decode the final VIP executive banner immediately on Scene 0 so Scene 5 never flashes dark waiting for download
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const img = new Image();
+    img.src = "/visitor/guest-banner.jpg";
+    if (typeof img.decode === "function") {
+      img.decode().catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     // Listen for skip_audio event
     const handleSkipAudio = () => {

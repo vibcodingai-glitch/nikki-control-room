@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAudio } from "@/components/AudioSystem";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
@@ -52,7 +52,7 @@ export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = t
   }, [isReady, play, stop, fade, fastMode]);
 
   // Handle banner completion: trigger a single subtle confetti shower
-  const handleBannerComplete = () => {
+  const handleBannerComplete = useCallback(() => {
     setBannerFormed(true);
     try {
       confetti({
@@ -65,7 +65,7 @@ export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = t
     } catch (e) {
       // ignore
     }
-  };
+  }, []);
 
   return (
     <motion.div 
@@ -73,7 +73,7 @@ export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = t
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
     >
       {/* Full-Screen Motion-Drawing Photographic Banner (Zero Distortion, Edge-to-Edge) */}
       <MotionDrawingBanner 

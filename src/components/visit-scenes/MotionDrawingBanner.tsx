@@ -16,29 +16,36 @@ export const MotionDrawingBanner: React.FC<MotionDrawingBannerProps> = ({
   const [scanProgress, setScanProgress] = useState(0);
   const [isLocked, setIsLocked] = useState(false);
   const completedRef = useRef(false);
+  const onFormCompleteRef = useRef(onFormComplete);
+  onFormCompleteRef.current = onFormComplete;
 
   useEffect(() => {
-    // Laser sweep duration: 1.4s in Fast Mode, 2.4s in Standard 38s Mode
+    // Laser sweep duration: ~1.3s in Fast Mode, 2.4s in Standard 38s Mode
+    // Runs strictly once on mount (never restarts on parent re-renders)
     const durationMs = Math.round(2400 * speedMultiplier);
-    const startTime = Date.now();
+    const startTime = performance.now();
+    let rafId: number;
 
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
       const progress = Math.min(100, (elapsed / durationMs) * 100);
       setScanProgress(progress);
 
       if (progress >= 100) {
-        clearInterval(interval);
         setIsLocked(true);
         if (!completedRef.current) {
           completedRef.current = true;
-          onFormComplete?.();
+          onFormCompleteRef.current?.();
         }
+      } else {
+        rafId = requestAnimationFrame(tick);
       }
-    }, 20);
+    };
 
-    return () => clearInterval(interval);
-  }, [speedMultiplier, onFormComplete]);
+    rafId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafId);
+  }, [speedMultiplier]);
 
   return (
     <div className="absolute inset-0 w-full h-full overflow-hidden bg-black flex items-center justify-center select-none">
@@ -55,19 +62,16 @@ export const MotionDrawingBanner: React.FC<MotionDrawingBannerProps> = ({
         }}
       />
 
-      {/* The Full-Screen Photographic Banner: Edge-to-Edge, 100% Unwarped, Zero Facial Distortion */}
-      <div
-        className="w-full h-full z-10"
+      {/* The Full-Screen Photographic Banner: Hardware-accelerated clip-path reveal (no WebkitMaskImage GPU blanking) */}
+      <img
+        src="/visitor/guest-banner.jpg"
+        alt="Welcome to the CWAR Supply Chain Control Room"
+        decoding="sync"
+        fetchPriority="high"
+        draggable={false}
+        className="w-full h-full object-cover object-center z-10 will-change-[clip-path]"
         style={{
-          backgroundImage: `url('/visitor/guest-banner.jpg')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          WebkitMaskImage: isLocked
-            ? "none"
-            : `linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) ${scanProgress}%, rgba(0,0,0,0) ${Math.min(100, scanProgress + 1.8)}%)`,
-          maskImage: isLocked
-            ? "none"
-            : `linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,1) ${scanProgress}%, rgba(0,0,0,0) ${Math.min(100, scanProgress + 1.8)}%)`,
+          clipPath: isLocked ? "none" : `inset(0 ${Math.max(0, 100 - scanProgress)}% 0 0)`,
         }}
       />
 
