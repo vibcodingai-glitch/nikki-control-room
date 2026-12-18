@@ -201,6 +201,17 @@ export default function VisitAdminPage() {
               <div className="grid grid-cols-2 gap-2 mb-4 bg-black/60 p-1.5 rounded-lg border border-gray-800">
                 <button
                   type="button"
+                  onClick={() => updateState({ fastMode: false })}
+                  className={`py-2 px-3 rounded-md text-xs font-mono font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+                    !fastMode
+                      ? "bg-cyan-500/25 text-cyan-300 border border-cyan-500/60 shadow-lg shadow-cyan-500/10"
+                      : "text-gray-400 hover:text-white border border-transparent"
+                  }`}
+                >
+                  <Film size={15} /> 30s Standard
+                </button>
+                <button
+                  type="button"
                   onClick={() => updateState({ fastMode: true })}
                   className={`py-2 px-3 rounded-md text-xs font-mono font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
                     fastMode
@@ -210,17 +221,6 @@ export default function VisitAdminPage() {
                 >
                   <Zap size={15} /> 19s Fast Mode
                 </button>
-                <button
-                  type="button"
-                  onClick={() => updateState({ fastMode: false })}
-                  className={`py-2 px-3 rounded-md text-xs font-mono font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
-                    !fastMode
-                      ? "bg-cyan-500/25 text-cyan-300 border border-cyan-500/60 shadow-lg shadow-cyan-500/10"
-                      : "text-gray-400 hover:text-white border border-transparent"
-                  }`}
-                >
-                  <Film size={15} /> 38s Full Cinematic
-                </button>
               </div>
 
               <div className="text-xl text-white font-bold flex items-center gap-2">
@@ -228,14 +228,14 @@ export default function VisitAdminPage() {
                 <span className={`text-xs px-2 py-0.5 rounded font-mono font-bold uppercase ${
                   fastMode ? "bg-amber-500/20 text-amber-300 border border-amber-500/40" : "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                 }`}>
-                  {fastMode ? "19s Mode" : "38s Mode"}
+                  {fastMode ? "19s Mode" : "30s Mode"}
                 </span>
               </div>
 
               <p className="text-xs text-gray-400 mt-1.5 leading-relaxed font-mono">
                 {fastMode 
-                  ? "⚡ Crisp executive pacing (~19s total): clear perimeter alert (2.4s), smooth headcount escalation (4.5s), readable VIP identity reveal (5.0s), and 3-2-1 countdown (2.4s) into the grand reveal."
-                  : "🎬 Full dramatic buildup (~38s total): deep tension escalation across Stages A-E (12s), thorough multi-factor facial and badge scanning (10s), and deliberate countdown into the grand reveal."}
+                  ? "⚡ Crisp executive pacing (~19s total): perimeter alert (2.4s), headcount escalation (4.5s), identity reveal (5.0s), and 3-2-1 countdown (2.4s) into the welcome screen."
+                  : "🎬 Balanced general visitor pacing (~30s total): perimeter alert (4.2s), full Stages A–E escalation (8.8s), readable identity scan (8.2s), and 3-2-1 countdown (3.4s) into the welcome screen + QR pass."}
               </p>
             </div>
 
@@ -243,7 +243,7 @@ export default function VisitAdminPage() {
               <button
                 onClick={() => {
                   handleSceneChange(1);
-                  setLaunchFeedback(`✅ LAUNCHED! ${fastMode ? "19s Fast" : "38s Full Cinematic"} sequence triggered`);
+                  setLaunchFeedback(`✅ LAUNCHED! ${fastMode ? "19s Fast" : "30s Standard"} sequence triggered`);
                   setTimeout(() => setLaunchFeedback(null), 3500);
                 }}
                 className={`w-full py-4 text-white font-black text-lg uppercase tracking-widest rounded-lg shadow-lg transition flex items-center justify-center gap-3 cursor-pointer ${
@@ -253,13 +253,24 @@ export default function VisitAdminPage() {
                 }`}
               >
                 <AlertTriangle size={22} />
-                {fastMode ? "LAUNCH 19s FAST SEQUENCE NOW" : "LAUNCH 38s CINEMATIC SEQUENCE NOW"}
+                {fastMode ? "LAUNCH 19s FAST SEQUENCE NOW" : "LAUNCH 30s SEQUENCE NOW"}
               </button>
 
               {/* QUICK DIRECT LAUNCH CHIPS */}
               <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono text-gray-400">
                 <span>Direct 1-tap Launch:</span>
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateState({ fastMode: false, sceneIndex: 1 });
+                      setLaunchFeedback("✅ LAUNCHED! 30s Standard Mode triggered");
+                      setTimeout(() => setLaunchFeedback(null), 3500);
+                    }}
+                    className="px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1 cursor-pointer"
+                  >
+                    <Film size={12} /> Launch 30s
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -270,17 +281,6 @@ export default function VisitAdminPage() {
                     className="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 transition flex items-center gap-1 cursor-pointer"
                   >
                     <Zap size={12} /> Launch 19s
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateState({ fastMode: false, sceneIndex: 1 });
-                      setLaunchFeedback("✅ LAUNCHED! 38s Full Cinematic triggered");
-                      setTimeout(() => setLaunchFeedback(null), 3500);
-                    }}
-                    className="px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1 cursor-pointer"
-                  >
-                    <Film size={12} /> Launch 38s
                   </button>
                 </div>
               </div>
@@ -306,7 +306,7 @@ export default function VisitAdminPage() {
                       ? "bg-amber-500/10 text-amber-400 border-amber-500/30" 
                       : "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
                   }`}>
-                    {fastMode ? "⚡ 19s MODE" : "🎬 38s MODE"}
+                    {fastMode ? "⚡ 19s MODE" : "🎬 30s MODE"}
                   </span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/10 text-blue-400 border border-blue-500/30">
                     {sceneIndex === 0 ? "STANDBY" : `IN PROGRESS (SCENE ${sceneIndex})`}
@@ -322,7 +322,7 @@ export default function VisitAdminPage() {
                 {sceneIndex === 2 
                   ? "Scene 2: Running self-escalating counter (01 → 02 → 03 → 04..09 → ??)" 
                   : sceneIndex === 5
-                  ? "Scene 5: Grand Climax — Motion-drawing banner formed with 4 VIPs identified."
+                  ? "Scene 5: General Welcome Screen + Visitor Pass QR active."
                   : sceneIndex === 0 
                   ? "Display is showing default Idle Delivery Signal Board." 
                   : "Automatic timed progression is active."}
@@ -330,7 +330,7 @@ export default function VisitAdminPage() {
 
               <div className="mt-3 flex items-center gap-2 p-2 rounded bg-emerald-950/30 border border-emerald-800/40 text-[11px] text-emerald-300 font-mono">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>CWAR VIP Delegation Banner (Nestlé Execs): Active</span>
+                <span>General Visitor Welcome Screen + QR Pass: Active</span>
               </div>
             </div>
 

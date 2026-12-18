@@ -14,7 +14,7 @@ export type VisitState = {
 
 export const DEFAULT_VISIT_STATE: VisitState = {
   sceneIndex: 0,
-  fastMode: true,
+  fastMode: false, // 30s Standard is the default
   timeConfig: { useRealTime: true, simulatedTime: "12:00:00" },
   transitionTimings: { crossFadeMs: 1000, glitchCutMs: 200, countdownIntervalMs: 1000 },
   muted: false,
@@ -23,7 +23,7 @@ export const DEFAULT_VISIT_STATE: VisitState = {
 };
 
 const CHANNEL_NAME = "visit-sync";
-const STORAGE_KEY = "visit-state";
+const STORAGE_KEY = "visit-state-v2";
 
 export function useVisitSyncState(role: "admin" | "display") {
   const [state, setState] = useState<VisitState>(() => {
@@ -32,7 +32,7 @@ export function useVisitSyncState(role: "admin" | "display") {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          const fastMode = typeof parsed.fastMode === "boolean" ? parsed.fastMode : true;
+          const fastMode = typeof parsed.fastMode === "boolean" ? parsed.fastMode : false;
           // When the display screen loads, it should always start on Scene 0 (Idle Delivery Signal Board)
           if (role === "display") {
             parsed.sceneIndex = 0;

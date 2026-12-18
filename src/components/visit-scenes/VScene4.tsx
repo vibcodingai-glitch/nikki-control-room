@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { useAudio } from "@/components/AudioSystem";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { visitorCopy } from "@/lib/visitorCopy";
 import { MotionDrawingBanner } from "@/components/visit-scenes/MotionDrawingBanner";
 
 interface SceneProps {
@@ -12,10 +11,9 @@ interface SceneProps {
   fastMode?: boolean;
 }
 
-export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = true }) => {
+export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = false }) => {
   const { play, stop, fade, isReady } = useAudio();
   const audioTriggered = useRef(false);
-  const [bannerFormed, setBannerFormed] = useState(false);
 
   useEffect(() => {
     if (isReady && !audioTriggered.current) {
@@ -53,7 +51,6 @@ export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = t
 
   // Handle banner completion: trigger a single subtle confetti shower
   const handleBannerComplete = useCallback(() => {
-    setBannerFormed(true);
     try {
       confetti({
         particleCount: 50,
@@ -75,33 +72,12 @@ export const VScene4: React.FC<SceneProps> = ({ showSubtext = true, fastMode = t
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
     >
-      {/* Full-Screen Motion-Drawing Photographic Banner (Zero Distortion, Edge-to-Edge) */}
+      {/* Full-Screen General Control Room Welcome Screen + Visitor Pass QR (2x2 Bezel-Safe) */}
       <MotionDrawingBanner 
-        speedMultiplier={fastMode ? 0.55 : 1.0}
+        speedMultiplier={fastMode ? 0.65 : 1.0}
+        showSubtext={showSubtext}
         onFormComplete={handleBannerComplete}
       />
-
-      {/* Floating Status Bar in corner: subtle, crystal-clear, zero obstruction of faces or names */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: bannerFormed ? 1 : 0, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="absolute bottom-6 right-8 z-30 pointer-events-none"
-      >
-        <div className="bg-black/80 border border-emerald-500/50 backdrop-blur-md px-4 py-2 rounded-lg shadow-xl shadow-emerald-500/10 flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-          <div className="flex flex-col text-right">
-            <span className="font-mono text-xs md:text-sm font-bold text-emerald-300 tracking-wider">
-              ✓ {visitorCopy.reveal.statusLine}
-            </span>
-            {showSubtext && (
-              <span className="font-mono text-[10px] md:text-xs text-white/70 tracking-widest uppercase">
-                {visitorCopy.reveal.subtext1} · {visitorCopy.reveal.subtext2}
-              </span>
-            )}
-          </div>
-        </div>
-      </motion.div>
     </motion.div>
   );
 };

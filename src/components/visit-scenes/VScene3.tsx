@@ -32,9 +32,9 @@ export const VScene3 = ({ fastMode = true }: { fastMode?: boolean }) => {
     const start = Date.now();
     const durations = fastMode 
       ? [450, 700, 950, 1200]
-      : [1200, 1800, 2400, 3000];
+      : [1000, 1500, 2000, 2500];
 
-    const maxProgressDuration = fastMode ? 1300 : 3200;
+    const maxProgressDuration = fastMode ? 1300 : 2650;
 
     const progressInterval = setInterval(() => {
       const elapsed = Date.now() - start;
@@ -55,10 +55,10 @@ export const VScene3 = ({ fastMode = true }: { fastMode?: boolean }) => {
       }
     }, 30);
 
-    // 2. Staged reveal of the Friendly Turn (finishes at 3.15s in 5s Fast Mode for +1.85s reading hold; 9.2s in 38s Standard)
+    // 2. Staged reveal of the Friendly Turn (3.15s in 5s Fast Mode; 6.9s in 8.2s Standard 30s Mode)
     const timings = fastMode
       ? [900, 1300, 1750, 2250, 2700, 3150]
-      : [3200, 4400, 5600, 6800, 8000, 9200];
+      : [2500, 3400, 4300, 5200, 6100, 6900];
 
     const timers = timings.map((time, index) =>
       setTimeout(() => {

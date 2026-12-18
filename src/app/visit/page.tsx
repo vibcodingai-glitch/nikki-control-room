@@ -20,16 +20,6 @@ export default function VisitorDisplayPage() {
   const prevScene = useRef(0);
   const { sceneIndex, autoTriggerConfig, timeConfig, transitionTimings, fastMode } = state;
 
-  // Preload & decode the final VIP executive banner immediately on Scene 0 so Scene 5 never flashes dark waiting for download
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const img = new Image();
-    img.src = "/visitor/guest-banner.jpg";
-    if (typeof img.decode === "function") {
-      img.decode().catch(() => {});
-    }
-  }, []);
-
   useEffect(() => {
     // Listen for skip_audio event
     const handleSkipAudio = () => {
@@ -124,7 +114,7 @@ export default function VisitorDisplayPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const mode = params.get("mode");
-      if (mode === "full" || mode === "standard" || mode === "38s" || mode === "40s" || mode === "slow") {
+      if (mode === "full" || mode === "standard" || mode === "30s" || mode === "general" || mode === "38s" || mode === "40s" || mode === "slow") {
         updateState({ fastMode: false });
       } else if (mode === "fast" || mode === "19s" || mode === "15s") {
         updateState({ fastMode: true });
@@ -132,24 +122,24 @@ export default function VisitorDisplayPage() {
     }
   }, [updateState]);
 
-  // Automatic Scene Progression (calibrated for 19s Fast Mode or 38s Full Cinematic Mode)
+  // Automatic Scene Progression (calibrated for 30s Standard Mode [default] or 19s Fast Mode)
   useEffect(() => {
     let timeout: NodeJS.Timeout;
 
     if (sceneIndex === 1) {
-      // Perimeter alert: 2.4s (Fast 19s) or 5.8s (Full 38s)
-      timeout = setTimeout(() => updateState({ sceneIndex: 2 }), fastMode ? 2400 : 5800);
+      // Perimeter alert: 2.4s (Fast 19s) or 4.2s (Standard 30s)
+      timeout = setTimeout(() => updateState({ sceneIndex: 2 }), fastMode ? 2400 : 4200);
     } else if (sceneIndex === 2) {
-      // Self-running Escalation: 4.5s (Fast 19s) or 11.5s (Full 38s)
-      timeout = setTimeout(() => updateState({ sceneIndex: 3 }), fastMode ? 4500 : 11500);
+      // Self-running Escalation: 4.5s (Fast 19s) or 8.8s (Standard 30s)
+      timeout = setTimeout(() => updateState({ sceneIndex: 3 }), fastMode ? 4500 : 8800);
     } else if (sceneIndex === 3) {
-      // Identity scan & VIP Status: 5.0s (Fast 19s — extra +2s reading time) or 9.5s (Full 38s)
-      timeout = setTimeout(() => updateState({ sceneIndex: 4 }), fastMode ? 5000 : 9500);
+      // Identity scan & VIP Status: 5.0s (Fast 19s) or 8.2s (Standard 30s)
+      timeout = setTimeout(() => updateState({ sceneIndex: 4 }), fastMode ? 5000 : 8200);
     } else if (sceneIndex === 4) {
-      // Countdown: 2.4s (Fast 19s) or 4.8s (Full 38s)
-      timeout = setTimeout(() => updateState({ sceneIndex: 5 }), fastMode ? 2400 : 4800);
+      // Countdown: 2.4s (Fast 19s) or 3.8s (Standard 30s)
+      timeout = setTimeout(() => updateState({ sceneIndex: 5 }), fastMode ? 2400 : 3800);
     }
-    // Scene 5 (VScene4) is the Grand Climax / Final Screen — holds indefinitely with zero distortion banner
+    // Scene 5 (VScene4) is the General Control Room Welcome Screen + QR — holds indefinitely
 
     return () => {
       if (timeout) clearTimeout(timeout);
@@ -176,6 +166,16 @@ export default function VisitorDisplayPage() {
           >
             <span className="text-[10px] text-gray-500 font-mono uppercase tracking-wider mr-1">Experience Mode:</span>
             <button
+              onClick={() => updateState({ fastMode: false })}
+              className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                !fastMode
+                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-500/20"
+                  : "text-gray-400 hover:text-white"
+              }`}
+            >
+              <span>🎬</span> 30s Standard
+            </button>
+            <button
               onClick={() => updateState({ fastMode: true })}
               className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
                 fastMode
@@ -184,16 +184,6 @@ export default function VisitorDisplayPage() {
               }`}
             >
               <span>⚡</span> 19s Fast
-            </button>
-            <button
-              onClick={() => updateState({ fastMode: false })}
-              className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer ${
-                !fastMode
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-500/20"
-                  : "text-gray-400 hover:text-white"
-              }`}
-            >
-              <span>🎬</span> 38s Full Cinematic
             </button>
           </div>
         )}
